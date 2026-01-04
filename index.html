@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harefield Hospital Risk Scoring App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #bfdbfe 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+            padding-top: 40px;
+        }
+        
+        .header-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 20px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            color: #1f2937;
+            margin-bottom: 10px;
+        }
+        
+        .header h2 {
+            font-size: 1.5rem;
+            color: #4b5563;
+        }
+        
+        .calculator-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .calculator-card {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .calculator-card:hover {
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .calculator-icon {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 20px;
+        }
+        
+        .calculator-card h3 {
+            font-size: 1.25rem;
+            color: #1f2937;
+            margin-bottom: 10px;
+        }
+        
+        .calculator-card p {
+            color: #6b7280;
+            line-height: 1.5;
+        }
+        
+        .calculator-view {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            color: #4b5563;
+            background: none;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-bottom: 30px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        
+        .back-button:hover {
+            background: #f3f4f6;
+        }
+        
+        .calculator-title {
+            font-size: 2rem;
+            color: #1f2937;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 16px;
+            font-size: 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .results-box {
+            background: #dbeafe;
+            border: 2px solid #93c5fd;
+            border-radius: 8px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+        
+        .results-box h3 {
+            font-size: 1.25rem;
+            color: #1f2937;
+            margin-bottom: 20px;
+        }
+        
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .result-item p:first-child {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin-bottom: 5px;
+        }
+        
+        .result-item p:last-child {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #1f2937;
+        }
+        
+        .mortality-value {
+            color: #dc2626 !important;
+        }
+        
+        .reset-button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 30px;
+            background: #e5e7eb;
+            color: #1f2937;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .reset-button:hover {
+            background: #d1d5db;
+        }
+        
+        .clinical-note {
+            margin-top: 30px;
+            padding: 16px;
+            background: #dbeafe;
+            border: 1px solid #93c5fd;
+            border-radius: 8px;
+        }
+        
+        .clinical-note p {
+            color: #1e40af;
+            font-size: 0.875rem;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Home View -->
+        <div id="homeView">
+            <div class="header">
+                <svg class="header-icon" fill="none" stroke="#ef4444" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                </svg>
+                <h1>Harefield Hospital</h1>
+                <h2>Risk Scoring App</h2>
+            </div>
+            
+            <div class="calculator-grid">
+                <div class="calculator-card" onclick="showCalculator('beAlive')">
+                    <svg class="calculator-icon" fill="none" stroke="#2563eb" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                    </svg>
+                    <h3>BE-ALIVE Score</h3>
+                    <p>30-day mortality in acute myocardial infarctions</p>
+                </div>
+                
+                <div class="calculator-card" onclick="showCalculator('ballar')">
+                    <svg class="calculator-icon" fill="none" stroke="#16a34a" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                    </svg>
+                    <h3>BALLAR Score</h3>
+                    <p>Mortality in patients requiring left-sided Impella monotherapy</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- BE-ALIVE Calculator -->
+        <div id="beAliveView" class="hidden">
+            <div class="calculator-view">
+                <button class="back-button" onclick="showHome()">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 8px;">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                    Back to Home
+                </button>
+                
+                <h2 class="calculator-title">BE-ALIVE Score</h2>
+                
+                <form id="beAliveForm">
+                    <div class="form-group">
+                        <label>Base Excess (mmol/L)</label>
+                        <input type="number" id="beBaseExcess" step="0.1" onchange="calculateBeAlive()">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Age (years)</label>
+                        <input type="number" id="beAge" min="0" max="120" onchange="calculateBeAlive()">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Lactate (mmol/L)</label>
+                        <input type="number" id="beLactate" step="0.1" min="0" onchange="calculateBeAlive()">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Intubated</label>
+                        <select id="beIntubated" onchange="calculateBeAlive()">
+                            <option value="">Select...</option>
+                            <option value="no">No</option>
+                            <option value="yes">Yes</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Left Ventricular Function</label>
+                        <select id="beLvFunction" onchange="calculateBeAlive()">
+                            <option value="">Select...</option>
+                            <option value="mild">Mildly impaired or better</option>
+                            <option value="moderate">Moderately impaired</option>
+                            <option value="severe">Severely impaired</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>External/Out of Hospital Cardiac Arrest</label>
+                        <select id="beCardiacArrest" onchange="calculateBeAlive()">
+                            <option value="">Select...</option>
+                            <option value="no">No</option>
+                            <option value="yes">Yes</option>
+                        </select>
+                    </div>
+                </form>
+                
+                <div id="beAliveResults" class="results-box hidden">
+                    <h3>Results</h3>
+                    <div class="results-grid">
+                        <div class="result-item">
+                            <p>Risk Score</p>
+                            <p id="beAliveScore">0</p>
+                        </div>
+                        <div class="result-item">
+                            <p>Estimated 30-Day Mortality</p>
+                            <p id="beAliveMortality" class="mortality-value">0%</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="reset-button" onclick="resetBeAlive()">Reset Calculator</button>
+                
+                <div class="clinical-note">
+                    <p><strong>Clinical Note:</strong> These calculators are for educational and clinical decision support purposes. Always use clinical judgment in patient care.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- BALLAR Calculator -->
+        <div id="ballarView" class="hidden">
+            <div class="calculator-view">
+                <button class="back-button" onclick="showHome()">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 8px;">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                    Back to Home
+                </button>
+                
+                <h2 class="calculator-title">BALLAR Score</h2>
+                
+                <form id="ballarForm">
+                    <div class="form-group">
+                        <label>Lactate (mmol/L)</label>
+                        <input type="number" id="ballarLactate" step="0.1" min="0" onchange="calculateBallar()">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Creatinine Clearance (ml/min)</label>
+                        <input type="number" id="ballarCreatinine" min="0" onchange="calculateBallar()">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Serum Albumin (mmol/L)</label>
+                        <input type="number" id="ballarAlbumin" step="0.1" min="0" onchange="calculateBallar()">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Base Excess (mmol/L)</label>
+                        <input type="number" id="ballarBaseExcess" step="0.1" onchange="calculateBallar()">
+                    </div>
+                </form>
+                
+                <div id="ballarResults" class="results-box hidden">
+                    <h3>Results</h3>
+                    <div class="results-grid">
+                        <div class="result-item">
+                            <p>Risk Score</p>
+                            <p id="ballarScore">0</p>
+                        </div>
+                        <div class="result-item">
+                            <p>Estimated 30-Day Mortality</p>
+                            <p id="ballarMortality" class="mortality-value">0%</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="reset-button" onclick="resetBallar()">Reset Calculator</button>
+                
+                <div class="clinical-note">
+                    <p><strong>Clinical Note:</strong> These calculators are for educational and clinical decision support purposes. Always use clinical judgment in patient care.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function showCalculator(calc) {
+            document.getElementById('homeView').classList.add('hidden');
+            if (calc === 'beAlive') {
+                document.getElementById('beAliveView').classList.remove('hidden');
+            } else if (calc === 'ballar') {
+                document.getElementById('ballarView').classList.remove('hidden');
+            }
+        }
+        
+        function showHome() {
+            document.getElementById('homeView').classList.remove('hidden');
+            document.getElementById('beAliveView').classList.add('hidden');
+            document.getElementById('ballarView').classList.add('hidden');
+        }
+        
+        function calculateBeAlive() {
+            let score = 0;
+            
+            const baseExcess = parseFloat(document.getElementById('beBaseExcess').value);
+            const age = parseInt(document.getElementById('beAge').value);
+            const lactate = parseFloat(document.getElementById('beLactate').value);
+            const intubated = document.getElementById('beIntubated').value;
+            const lvFunction = document.getElementById('beLvFunction').value;
+            const cardiacArrest = document.getElementById('beCardiacArrest').value;
+            
+            // Base Excess
+            if (!isNaN(baseExcess) && baseExcess < -2) score += 1;
+            
+            // Age
+            if (!isNaN(age)) {
+                if (age < 65) score += 0;
+                else if (age >= 65 && age < 75) score += 1;
+                else if (age >= 75 && age < 85) score += 2;
+                else if (age >= 85) score += 3;
+            }
+            
+            // Lactate
+            if (!isNaN(lactate)) {
+                if (lactate < 2) score += 0;
+                else if (lactate >= 2 && lactate < 5) score += 1;
+                else if (lactate >= 5 && lactate < 10) score += 3;
+                else if (lactate >= 10) score += 6;
+            }
+            
+            // Intubated
+            if (intubated === 'yes') score += 2;
+            
+            // LV Function
+            if (lvFunction === 'mild') score -= 1;
+            else if (lvFunction === 'moderate') score += 1;
+            else if (lvFunction === 'severe') score += 3;
+            
+            // Cardiac Arrest
+            if (cardiacArrest === 'yes') score += 1;
+            
+            // Calculate mortality: 1/(1+exp(3.7 - 0.53 * score))
+            const mortality = (1 / (1 + Math.exp(3.7 - 0.53 * score))) * 100;
+            
+            // Display results
+            document.getElementById('beAliveScore').textContent = score;
+            document.getElementById('beAliveMortality').textContent = mortality.toFixed(1) + '%';
+            document.getElementById('beAliveResults').classList.remove('hidden');
+        }
+        
+        function resetBeAlive() {
+            document.getElementById('beAliveForm').reset();
+            document.getElementById('beAliveResults').classList.add('hidden');
+        }
+        
+        function calculateBallar() {
+            let score = 0;
+            
+            const lactate = parseFloat(document.getElementById('ballarLactate').value);
+            const creatinine = parseFloat(document.getElementById('ballarCreatinine').value);
+            const albumin = parseFloat(document.getElementById('ballarAlbumin').value);
+            const baseExcess = parseFloat(document.getElementById('ballarBaseExcess').value);
+            
+            // Lactate
+            if (!isNaN(lactate)) {
+                if (lactate <= 1.9) score += 0;
+                else if (lactate >= 2 && lactate <= 4.9) score += 1;
+                else if (lactate >= 5) score += 4;
+            }
+            
+            // Creatinine Clearance
+            if (!isNaN(creatinine)) {
+                if (creatinine <= 29.9) score += 6;
+                else if (creatinine >= 30 && creatinine <= 59.9) score += 4;
+                else if (creatinine >= 60 && creatinine <= 89.9) score += 1;
+                else if (creatinine >= 90) score += 0;
+            }
+            
+            // Albumin
+            if (!isNaN(albumin)) {
+                if (albumin < 25) score += 6;
+                else if (albumin >= 25 && albumin <= 34.9) score += 3;
+                else if (albumin >= 35) score += 0;
+            }
+            
+            // Base Excess
+            if (!isNaN(baseExcess)) {
+                if (baseExcess < -2) score += 2;
+                else score += 0;
+            }
+            
+            // Calculate mortality: 1/(1+exp(-(11.836 + 0.484 - 7.452 - 13.0125 + score)))
+            const mortality = (1 / (1 + Math.exp(-(11.836 + 1 * 0.484 + 92 * -0.081 + 37.5 * -0.347 + score)))) * 100;
+            
+            // Display results
+            document.getElementById('ballarScore').textContent = score;
+            document.getElementById('ballarMortality').textContent = mortality.toFixed(1) + '%';
+            document.getElementById('ballarResults').classList.remove('hidden');
+        }
+        
+        function resetBallar() {
+            document.getElementById('ballarForm').reset();
+            document.getElementById('ballarResults').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
